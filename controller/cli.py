@@ -667,79 +667,86 @@ def deploy_repository(controller):
 # --------------------------------------------------
 
 def main():
-    controller = DockerController()
+    try:
+        controller = DockerController()
+    except Exception as error:
+        print_error(f"Could not connect to Docker Engine: {error}")
+        return
 
-    while True:
-        console.clear()
-        print_header()
+    try:
+        while True:
+            console.clear()
+            print_header()
 
-        menu = Table(
-            show_header=False,
-            box=None,
-            padding=(0, 2),
-        )
-
-        menu.add_column("Option", style="bold cyan", width=6)
-        menu.add_column("Action", style="white")
-
-        menu.add_row("1", "Deploy demo application")
-        menu.add_row("2", "Deploy GitHub repository")
-        menu.add_row("3", "List containers")
-        menu.add_row("4", "Start container")
-        menu.add_row("5", "Stop container")
-        menu.add_row("6", "Remove container")
-        menu.add_row("7", "Check container health")
-        menu.add_row("8", "Deployment Dashboard")
-        menu.add_row("9", "Load Balancing Dashboard")
-        menu.add_row("10", "Exit")  
-
-        console.print(
-            Panel(
-                menu,
-                title="[bold]MAIN MENU[/bold]",
-                border_style="bright_blue",
-                padding=(1, 2),
+            menu = Table(
+                show_header=False,
+                box=None,
+                padding=(0, 2),
             )
-        )
 
-        choice = console.input(
-            "\n[bold cyan]Select an option [1-9]: [/bold cyan]"
-        ).strip()
+            menu.add_column("Option", style="bold cyan", width=6)
+            menu.add_column("Action", style="white")
 
-        try:
-            if choice == "1":
-                deploy_container(controller)
-            elif choice == "2":
-                deploy_repository(controller)
-            elif choice == "3":
-                list_containers(controller)
-            elif choice == "4":
-                start_container(controller)
-            elif choice == "5":
-                stop_container(controller)
-            elif choice == "6":
-                remove_container(controller)
-            elif choice == "7":
-                check_container_health(controller)
-            elif choice == "8":
-                deployment_dashboard(controller)
-            elif choice == "9":
-                load_balancing_dashboard()
-            elif choice == "10":
-                console.print(
-                    Panel(
-                        "Thanks for using Dockloom. See you next time!",
-                        border_style="bright_blue",
-                    )
+            menu.add_row("1", "Deploy demo application")
+            menu.add_row("2", "Deploy GitHub repository")
+            menu.add_row("3", "List containers")
+            menu.add_row("4", "Start container")
+            menu.add_row("5", "Stop container")
+            menu.add_row("6", "Remove container")
+            menu.add_row("7", "Check container health")
+            menu.add_row("8", "Deployment Dashboard")
+            menu.add_row("9", "Load Balancing Dashboard")
+            menu.add_row("10", "Exit")
+
+            console.print(
+                Panel(
+                    menu,
+                    title="[bold]MAIN MENU[/bold]",
+                    border_style="bright_blue",
+                    padding=(1, 2),
                 )
-                break   
-            else:
-                print_error("Invalid choice. Please select 1-9.")
+            )
 
-        except Exception as error:
-            print_error(f"Unexpected error: {error}")
+            choice = console.input(
+                "\n[bold cyan]Select an option [1-10]: [/bold cyan]"
+            ).strip()
 
-        pause()
+            try:
+                if choice == "1":
+                    deploy_container(controller)
+                elif choice == "2":
+                    deploy_repository(controller)
+                elif choice == "3":
+                    list_containers(controller)
+                elif choice == "4":
+                    start_container(controller)
+                elif choice == "5":
+                    stop_container(controller)
+                elif choice == "6":
+                    remove_container(controller)
+                elif choice == "7":
+                    check_container_health(controller)
+                elif choice == "8":
+                    deployment_dashboard(controller)
+                elif choice == "9":
+                    load_balancing_dashboard()
+                elif choice == "10":
+                    console.print(
+                        Panel(
+                            "Thanks for using Dockloom. See you next time!",
+                            border_style="bright_blue",
+                        )
+                    )
+                    break
+                else:
+                    print_error("Invalid choice. Please select 1-10.")
+
+            except Exception as error:
+                print_error(f"Unexpected error: {error}")
+
+            pause()
+    except KeyboardInterrupt:
+        console.print("\n[dim]Exiting Dockloom...[/dim]")
 
 
 if __name__ == "__main__":

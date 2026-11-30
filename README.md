@@ -50,6 +50,8 @@ The project demonstrates core container orchestration concepts on a single machi
 - **Load balancing:** Distribute HTTP requests across running replicas using Nginx.
 - **Dynamic Nginx synchronization:** Update the load balancer when managed containers are deployed, started, stopped, or removed.
 - **Container health checks:** Check whether running containers are reachable through their published host ports.
+- **Deployment dashboard:** View Docker Engine status, Nginx service status, healthy replica count, and configured upstreams at a glance.
+- **Load balancing dashboard:** Send test requests through Nginx and view live request distribution across active backends.
 - **Single application endpoint:** Access multiple replicas through a shared Nginx endpoint.
 - **Container identification:** The built-in demonstration application identifies which replica handled a request.
 - **Interactive CLI:** Manage deployments using a numbered menu.
@@ -100,8 +102,7 @@ The project demonstrates core container orchestration concepts on a single machi
                                       |
                                       v
                             http://localhost:8080
-
-
+```
 
 Dockloom uses a Python controller to communicate with Docker Engine.
 
@@ -147,6 +148,7 @@ source .venv/bin/activate
 
 ```bash
 pip install -r requirements.txt
+pip install -e .
 ```
 
 ### 4. Build the Demonstration Image
@@ -186,6 +188,8 @@ Available operations include:
 - Stop a container
 - Remove a container
 - Check container health
+- View the deployment dashboard
+- Run the load balancing dashboard
 
 ## Deploying the Demo Application
 
