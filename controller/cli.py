@@ -332,7 +332,9 @@ def load_balancing_dashboard(request_count=12):
 
     console.print(
         Panel(
-            f"Sending {request_count} requests through Nginx...",
+            f"Sending {request_count} requests through Nginx...\n"
+            "Endpoint: [bold cyan][link=http://localhost:8080]"
+            "http://localhost:8080[/link][/bold cyan]",
             title="Dockloom Load Balancing",
             border_style="cyan",
         )
@@ -522,11 +524,47 @@ def stop_container(controller):
 
 
 def remove_container(controller):
-    console.print(Panel("Remove a container", border_style="cyan"))
-    name = console.input("Container name: ").strip()
+    console.print(
+        Panel(
+            "Remove a container\n\n"
+            "[dim]Tip: Type [bold yellow]REMOVE ALL[/bold yellow] to stop "
+            "and remove all managed containers.[/dim]",
+            border_style="cyan",
+        )
+    )
+    name = console.input("Container name (or REMOVE ALL): ").strip()
 
     if not name:
         print_error("Container name cannot be empty.")
+        return
+
+    if name == "REMOVE ALL":
+        containers = controller.list_containers()
+
+        if not containers:
+            print_warning("No managed containers found to remove.")
+            return
+
+        print_warning(
+            f"This will stop and remove {len(containers)} managed container(s)."
+        )
+        confirmation = console.input(
+            "Type [bold yellow]REMOVE ALL[/bold yellow] again to confirm: "
+        ).strip()
+
+        if confirmation != "REMOVE ALL":
+            print_warning("Bulk removal cancelled.")
+            return
+
+        try:
+            removed = controller.remove_all()
+            print_success(f"Removed {len(removed)} managed container(s).")
+            sync_load_balancer(controller)
+        except APIError as error:
+            print_error("Could not remove all managed containers.")
+            console.print(
+                f"[dim]{getattr(error, 'explanation', str(error))}[/dim]"
+            )
         return
 
     try:

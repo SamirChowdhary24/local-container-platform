@@ -124,6 +124,26 @@ def test_remove():
     }
 
 
+def test_remove_all():
+    controller, mock_client = create_controller()
+
+    first = MagicMock()
+    first.name = "lcp-app-1"
+    second = MagicMock()
+    second.name = "lcp-app-2"
+    mock_client.containers.list.return_value = [first, second]
+
+    result = controller.remove_all()
+
+    mock_client.containers.list.assert_called_once_with(
+        all=True,
+        filters={"name": "lcp-app-"},
+    )
+    first.remove.assert_called_once_with(force=True)
+    second.remove.assert_called_once_with(force=True)
+    assert result == ["lcp-app-1", "lcp-app-2"]
+
+
 def test_deploy_replicas():
     mock_client = MagicMock()
 

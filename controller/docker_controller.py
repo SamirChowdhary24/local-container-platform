@@ -151,3 +151,17 @@ class DockerController:
         container = self.client.containers.get(name)
         container.remove()
         return {"name": name, "status": "removed"}
+
+    def remove_all(self):
+        """Force-remove all Dockloom-managed containers."""
+        containers = self.client.containers.list(
+            all=True,
+            filters={"name": "lcp-app-"},
+        )
+        removed = []
+
+        for container in containers:
+            container.remove(force=True)
+            removed.append(container.name)
+
+        return removed

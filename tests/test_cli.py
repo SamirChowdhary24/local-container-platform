@@ -191,3 +191,47 @@ def test_deploy_repository_build_failure(mock_deployer_class, mock_sync):
     error.assert_called_once_with("Repository deployment failed.")
     controller.deploy_replicas.assert_not_called()
     mock_sync.assert_not_called()
+
+
+@patch.object(cli, "sync_load_balancer")
+def test_remove_all_containers_confirmed(mock_sync):
+    controller = MagicMock()
+    controller.list_containers.return_value = [
+        {"name": "lcp-app-1"},
+        {"name": "lcp-app-2"},
+    ]
+    controller.remove_all.return_value = ["lcp-app-1", "lcp-app-2"]
+
+    with (
+        patch.object(
+            cli.console,
+            "input",
+            side_effect=["REMOVE ALL", "REMOVE ALL"],
+        ),
+        patch.object(cli, "print_success") as success,
+    ):
+        cli.remove_container(controller)
+
+    controller.remove_all.assert_called_once()
+    success.assert_called_once_with("Removed 2 managed container(s).")
+    mock_sync.assert_called_once_with(controller)
+
+
+@patch.object(cli, "sync_load_balancer")
+def test_remove_all_containers_cancelled(mock_sync):
+    controller = MagicMock()
+    controller.list_containers.return_value = [{"name": "lcp-app-1"}]
+
+    with (
+        patch.object(
+            cli.console,
+            "input",
+            side_effect=["REMOVE ALL", "no"],
+        ),
+        patch.object(cli, "print_warning") as warning,
+    ):
+        cli.remove_container(controller)
+
+    controller.remove_all.assert_not_called()
+    mock_sync.assert_not_called()
+    warning.assert_any_call("Bulk removal cancelled.")
